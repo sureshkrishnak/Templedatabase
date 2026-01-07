@@ -8,11 +8,20 @@
     <!-- SEARCH -->    <input id="search" onkeyup="loadCustomers()" class="w-full border p-2 mb-3" placeholder="Search by name or mobile" />
     <!-- CUSTOMER LIST -->    <div id="customerList" class="space-y-3"></div>
   </div>
-<script>// FIREBASE CONFIG (REPLACE WITH YOUR OWN)const firebaseConfig = {  apiKey: "YOUR_API_KEY",  authDomain: "YOUR_PROJECT.firebaseapp.com",  projectId: "YOUR_PROJECT_ID",};
+<script>// FIREBASE CONFIG (REPLACE WITH YOUR OWN)
+  const firebaseConfig = {  apiKey: "AIzaSyDlZ4wqiJL9zVTAu6mmrBR9aGKvU16R4h8",
+  authDomain: "templedatabase-4756e.firebaseapp.com",
+  projectId: "templedatabase-4756e",};
 firebase.initializeApp(firebaseConfig);const db = firebase.firestore();const auth = firebase.auth();
-// LOGINfunction login() {  auth.signInWithEmailAndPassword(    email.value,    password.value  ).catch(alert);}
-// AUTH STATEauth.onAuthStateChanged(user => {  if (user) {    loginBox.classList.add('hidden');    app.classList.remove('hidden');    loadCustomers();  }});
-// ADD CUSTOMERfunction addCustomer() {  db.collection('customers').add({    name: cName.value,    mobile: cMobile.value,    address: cAddress.value,    createdAt: new Date()  });  cName.value = cMobile.value = cAddress.value = '';}
-// LOAD CUSTOMERSfunction loadCustomers() {  const q = search.value.toLowerCase();  db.collection('customers').orderBy('createdAt','desc').onSnapshot(snap => {    customerList.innerHTML = '';    snap.forEach(doc => {      const d = doc.data();      if (d.name.toLowerCase().includes(q) || d.mobile.includes(q)) {        customerList.innerHTML += `        <div class="bg-white p-3 rounded shadow">          <b>${d.name}</b><br>          ${d.mobile}<br>          ${d.address}<br>          <button onclick="addCashflow('${doc.id}')" class="text-sm text-blue-600">Add Cashflow</button>        </div>`;      }    });  });}
-// ADD CASHFLOWfunction addCashflow(customerId) {  const amt = prompt('Amount');  const type = prompt('IN or OUT');  if (!amt || !type) return;
+// LOGIN
+  function login() {  auth.signInWithEmailAndPassword(    email.value,    password.value  ).catch(alert);}
+// AUTH STATE
+  auth.onAuthStateChanged(user => {  if (user) {    loginBox.classList.add('hidden');    app.classList.remove('hidden');    loadCustomers();  }});
+// ADD CUSTOMER
+  function addCustomer() {  db.collection('customers').add({    name: cName.value,    mobile: cMobile.value,    address: cAddress.value,    createdAt: new Date()  });  cName.value = cMobile.value = cAddress.value = '';}
+// LOAD CUSTOMERS
+  function loadCustomers() {  const q = search.value.toLowerCase();  db.collection('customers').orderBy('createdAt','desc').onSnapshot(snap => {    customerList.innerHTML = '';    snap.forEach(doc => {      const d = doc.data();      if (d.name.toLowerCase().includes(q) || d.mobile.includes(q)) {        customerList.innerHTML += `        <div class="bg-white p-3 rounded shadow">          <b>${d.name}</b><br>          ${d.mobile}<br>          ${d.address}<br>          <button onclick="addCashflow('${doc.id}')" class="text-sm text-blue-600">Add Cashflow</button>        </div>`;      }    });  });}
+// ADD CASHFLOW
+  function addCashflow(customerId) {  const amt = prompt('Amount');  const type = prompt('IN or OUT');  if (!amt || !type) return;
+
   db.collection('cashflow').add({    customerId,    amount: Number(amt),    type,    date: new Date()  });}</script></body></html>
